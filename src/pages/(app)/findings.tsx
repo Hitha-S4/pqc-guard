@@ -48,6 +48,9 @@ function useTriage() {
   return {
     ready: findings.ready && activity.ready,
     async change(row: Row, patch: Partial<Pick<Finding, 'status' | 'assigneeId' | 'note'>>, message: string) {
+      // Re-picking the current value in a select still fires a change; don't log no-ops.
+      const keys = Object.keys(patch) as (keyof typeof patch)[]
+      if (keys.every((k) => (row.data[k] ?? '') === (patch[k] ?? ''))) return
       try {
         await findings.putConfirmed(row.recordId, patch)
         activity.create({ findingId: row.recordId, endpointKey: row.data.endpointKey, kind: 'triage', message })
