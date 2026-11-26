@@ -1,14 +1,14 @@
+> ## ▶ [WATCH THE DEMO VIDEO (79 s)](docs/demo.mp4)
+> **Live app: [pqc-guard.app.space](https://pqc-guard.app.space)**
+
+<p align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo-poster.png" alt="PQC-Guard demo video: click to play" width="820"></a><br>
+  <a href="docs/demo.mp4"><b>▶ Click to play the demo</b></a>: upload a log, live classification, team triage, rescan, cited analyst answers
+</p>
+
 # PQC-Guard
 
 A team workspace for post-quantum readiness of TLS endpoints, built on [DeepSpace](https://docs.deep.space).
-
-**Live app:** https://pqc-guard.app.space
-
-### ▶ Demo video (79 s)
-
-[![PQC-Guard demo: upload, findings, team triage, rescan, analyst](docs/demo-poster.png)](docs/demo.mp4)
-
-[Watch the demo](docs/demo.mp4): upload a sample log, watch the background job classify 15 endpoints, triage with a teammate in real time, rescan to verify fixes, and ask the analyst what to fix first.
 
 Upload TLS handshake logs (Suricata EVE JSON or a CSV from the bundled scan script). A background job classifies every endpoint's key exchange as **post-quantum**, **hybrid ML-KEM**, **classical**, **legacy** or **unknown**, and merges the results into one shared, live findings board. The team triages on that board: owner, status, notes. An AI analyst answers questions using the team's findings and a small library of NIST/IETF guidance, and cites both.
 
