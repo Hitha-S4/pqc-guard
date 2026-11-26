@@ -1,0 +1,7 @@
+host,port,tls_version,group,cipher,sig_alg
+auth.northwind.test,443,TLSv1.3,X25519MLKEM768,TLS_AES_128_GCM_SHA256,rsa_pss_rsae_sha256
+grafana.ops.northwind.test,443,TLSv1.3,X25519MLKEM768,TLS_CHACHA20_POLY1305_SHA256,ecdsa_secp256r1_sha256
+grafana.ops.northwind.test,3000,TLSv1.3,X25519MLKEM768,TLS_CHACHA20_POLY1305_SHA256,ecdsa_secp256r1_sha256
+cdn.northwind.test,443,TLSv1.3,x25519,TLS_AES_128_GCM_SHA256,ecdsa_secp256r1_sha256
+payments.northwind.test,443,TLSv1.2,secp256r1,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,rsa_pkcs1_sha256
+vpn.northwind.test,443,TLSv1.3,X25519MLKEM768,TLS_AES_256_GCM_SHA384,ecdsa_secp384r1_sha384
