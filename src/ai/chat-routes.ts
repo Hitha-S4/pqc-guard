@@ -33,6 +33,7 @@ import {
   appendMessage,
   loggableError,
 } from 'deepspace/worker'
+import { ANALYST_MODEL_ID } from './analyst-model'
 import type { AgentToolAccessResult, AgentToolRouteOptions, ChatTurn } from 'deepspace/worker'
 import { schemas } from '../schemas.js'
 import { buildSystemPrompt } from './tools.js'
@@ -165,7 +166,9 @@ export function registerAiChatRoutes(
     if (content.length > MAX_USER_CONTENT_LENGTH) {
       return c.json({ error: `content exceeds ${MAX_USER_CONTENT_LENGTH} chars` }, 413)
     }
-    const selectedModel = resolveDeepSpaceAgentModel(modelId, 'application')
+    // Owner-billed, so the server picks the model; a client modelId is ignored.
+    void modelId
+    const selectedModel = resolveDeepSpaceAgentModel(ANALYST_MODEL_ID, 'application')
     if (!selectedModel) {
       // Name the valid ids: the caller has no other way to learn them here.
       const modelIds = listDeepSpaceAgentModels('application').map((model) => model.id)
@@ -220,8 +223,8 @@ export function registerAiChatRoutes(
         ? { text: chat.compactedSummary, throughId: chat.compactedThroughId }
         : undefined
 
-    // User-billed: compaction is part of the user's chat experience, not infra.
-    const summarizer = makeDefaultSummarizer(c.env, { authToken: jwt })
+    // Owner-billed like the turn itself (no authToken falls back to the app owner).
+    const summarizer = makeDefaultSummarizer(c.env, {})
     const { messages: prepared, newSummary } = await prepareMessagesWithCompaction(
       turns,
       DEFAULT_CONTEXT_CONFIG,
@@ -351,7 +354,7 @@ export function registerAiChatRoutes(
     const { result } = streamDeepSpaceAgent(c.env, {
       profile: 'application',
       modelId: usedModelId,
-      authToken: jwt,
+      // No authToken: billed to the app owner, so reviewers without credits can use the analyst.
       instructions: systemText,
       messages,
       tools,

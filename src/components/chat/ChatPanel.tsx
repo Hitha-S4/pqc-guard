@@ -23,6 +23,7 @@ import {
   Square,
 } from 'lucide-react'
 import { listDeepSpaceAgentModels, useQuery } from 'deepspace'
+import { ANALYST_MODEL_ID } from '../../ai/analyst-model'
 import { EmptyState, MessageTurn, ThinkingIndicator } from './ChatPanel.messages'
 import { useStreamingChat } from './ChatPanel.stream'
 
@@ -76,7 +77,8 @@ const DEFAULT_PROMPTS = [
   'Explain why auth.northwind.test is high risk',
 ]
 
-const DEFAULT_MODELS: ModelOption[] = listDeepSpaceAgentModels('application').map((model) => ({
+// The analyst runs on one model, chosen on the server (see chat-routes.ts).
+const DEFAULT_MODELS: ModelOption[] = listDeepSpaceAgentModels('application').filter((model) => model.id === ANALYST_MODEL_ID).map((model) => ({
   id: model.id,
   label: model.label,
   provider: model.providerLabel,
@@ -312,7 +314,7 @@ export function ChatPanel({
             />
 
             <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-between">
-              {groupedModels.length > 0 && modelId && selectedModel ? (
+              {models.length > 1 && groupedModels.length > 0 && modelId && selectedModel ? (
                 <ModelPicker
                   grouped={groupedModels}
                   modelId={modelId}
