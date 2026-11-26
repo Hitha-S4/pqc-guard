@@ -11,3 +11,7 @@ test-results/
 playwright-report/
 src/router.ts
 src/modals.tsx
+
+# local live-site walkthrough (test accounts, video output)
+live-e2e/
+out/

@@ -73,6 +73,70 @@ function GuidanceLibrary() {
   )
 }
 
+async function callAction<T>(name: string): Promise<T> {
+  const token = await getAuthToken()
+  const res = await fetch(`/api/actions/${name}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: '{}',
+  })
+  const json = (await res.json()) as { success: boolean; data?: T; error?: string }
+  if (!json.success || json.data === undefined) throw new Error(json.error ?? `HTTP ${res.status}`)
+  return json.data
+}
+
+function ClearLedger() {
+  const { error, success } = useToast()
+  const [armed, setArmed] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  async function run() {
+    setBusy(true)
+    try {
+      const d = await callAction<Record<string, number>>('reset-ledger')
+      success('Ledger cleared', `${d.findings ?? 0} findings, ${d.scans ?? 0} scans and ${d.activity ?? 0} history entries removed.`)
+    } catch (e) {
+      error('Could not clear the ledger', e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+      setArmed(false)
+    }
+  }
+
+  return (
+    <section className="mt-10">
+      <SectionTitle>Start over</SectionTitle>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Removes every scan, finding and history entry for the whole team. Uploaded logs stay in each person's private
+        storage. This cannot be undone.
+      </p>
+      {armed ? (
+        <div className="mt-4 flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => void run()}
+            disabled={busy}
+            className="bg-ink-red px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-40"
+          >
+            {busy ? 'Clearing…' : 'Yes, clear everything'}
+          </button>
+          <button type="button" onClick={() => setArmed(false)} className="text-sm underline underline-offset-4">
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setArmed(true)}
+          className="mt-4 border border-ink-red px-4 py-1.5 text-sm font-semibold text-ink-red hover:bg-ink-red hover:text-background"
+        >
+          Clear the ledger
+        </button>
+      )}
+    </section>
+  )
+}
+
 export default function SettingsPage() {
   const { user } = useUser()
 
@@ -102,7 +166,12 @@ export default function SettingsPage() {
           </button>
         </section>
 
-        {user?.role === 'admin' && <GuidanceLibrary />}
+        {user?.role === 'admin' && (
+          <>
+            <GuidanceLibrary />
+            <ClearLedger />
+          </>
+        )}
       </div>
     </div>
   )

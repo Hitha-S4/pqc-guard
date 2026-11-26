@@ -65,11 +65,13 @@ export default function FindingsPage() {
   const posture = params.get('posture') ?? ALL
   const statusFilter = params.get('status') ?? 'active'
   const selectedId = params.get('f')
-  const { peers, updateState } = usePresenceRoom('findings')
+  const { peers, connected, updateState } = usePresenceRoom('findings')
 
+  // Re-send after (re)connecting: a state update sent before the socket is
+  // open is dropped, so a deep link straight to a finding was invisible.
   useEffect(() => {
-    updateState({ viewing: selectedId ?? null })
-  }, [selectedId, updateState])
+    if (connected) updateState({ viewing: selectedId ?? null })
+  }, [selectedId, connected, updateState])
 
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params)
