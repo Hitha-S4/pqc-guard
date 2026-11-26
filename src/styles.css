@@ -93,7 +93,7 @@
 
   /* Shell tokens: the area behind a multi-panel layout, and the raised
      surface a page renders into. Used by templates whose (app)/_layout is a
-     shell (e.g. copilot's sidebar | panel | chat); a single-column layout
+     shell (sidebar | panel | chat); a single-column layout
      simply doesn't reference them. In every theme keep the panel reading as
      elevated: dark → panel lighter than shell; light → white panel on a
      faintly darker shell. */
